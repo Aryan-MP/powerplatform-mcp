@@ -14,8 +14,10 @@ You talk to Copilot. Copilot talks to this server. The server talks to the Power
 |---|---|
 | `list_environments` | List all environments, optionally filtered by type (Developer, Sandbox, Production, Trial, Default) |
 | `get_environment` | Get details of a single environment by ID or display name |
-| `delete_environment` | Delete a single environment by ID (confirms the name before proceeding) |
-| `bulk_delete_environments_by_type` | Find all environments of a given type and delete them one by one, with a summary at the end |
+| `delete_environment` | Delete a single environment by ID. **Deletes at once, without a confirm step** |
+| `bulk_delete_environments_by_type` | Find all environments of a given type, Production included, and delete them one by one. **No preview and no confirm step** |
+
+> **Warning:** the two delete tools act on the first call. The only check is the approval your MCP client shows. A dry run and a confirm step are planned; until then, use an account that can only see environments you can afford to lose.
 
 ### Example prompts in Copilot
 
@@ -59,7 +61,7 @@ cp .env.example .env
 AZURE_TENANT_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 ```
 
-That's the only required value. The server uses Microsoft's well-known public client ID (`1950a258-227b-4e31-a9cf-717495945fc2`) by default — the same one Power Platform CLI uses. Override it if you have your own app registration:
+That's the only required value. The server uses Microsoft's well-known public client ID (`1950a258-227b-4e31-a9cf-717495945fc2`) by default, the one Azure PowerShell uses. Override it if you have your own app registration:
 
 ```env
 AZURE_CLIENT_ID=your-custom-client-id
@@ -137,7 +139,6 @@ API version: `2021-04-01`
 
 The server handles:
 
-- **401** — triggers re-authentication automatically
 - **429** — exponential backoff retry (up to 3 attempts)
 - **Bulk delete partial failures** — continues through errors, reports a summary at the end
 
